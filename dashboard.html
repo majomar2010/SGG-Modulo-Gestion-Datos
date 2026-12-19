@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Principal - SGG</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <button type="button" id="btnTheme" class="theme-toggle" aria-label="Cambiar Modo">
+    Cambiar Modo
+  </button>
+
+  <main>
+    <h1>Panel Principal</h1>
+    <p id="saludoUsuario" style="text-align: center; margin-bottom: 1.5rem; color: var(--text-muted);">
+      Bienvenido/a al Sistema de Gestión de Gastos
+    </p>
+    <button type="button" id="btnLogout" class="btn-primary">Cerrar Sesión</button>
+  </main>
+
+  <script src="js/theme.js"></script>
+  <script>
+    const sesion = JSON.parse(localStorage.getItem("sesion_activa_sgg"));
+    if (!sesion) {
+      window.location.href = "index.html";
+    } else {
+      document.getElementById("saludoUsuario").textContent =
+        `Hola, ${sesion.nombre} ${sesion.apellido}.`;
+    }
+
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      localStorage.removeItem("sesion_activa_sgg");
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>
