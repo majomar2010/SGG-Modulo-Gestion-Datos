@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Principal - SGG</title>
+  <title>Gestión de Gastos - SGG</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -11,28 +11,120 @@
     Cambiar Modo
   </button>
 
-  <main>
-    <h1>Panel Principal</h1>
-    <p id="saludoUsuario" style="text-align: center; margin-bottom: 1.5rem; color: var(--text-muted);">
-      Bienvenido/a al Sistema de Gestión de Gastos
-    </p>
-    <button type="button" id="btnLogout" class="btn-primary">Cerrar Sesión</button>
+  <main class="dashboard-container">
+    <div class="dashboard-header">
+      <div>
+        <h1>Panel de Gastos</h1>
+        <p id="saludoUsuario" class="subtitle-left">Cargando usuario...</p>
+      </div>
+      <button type="button" id="btnLogout" class="btn-secondary">Cerrar Sesión</button>
+    </div>
+
+    <!-- Panel de Resumen (RF-09) -->
+    <section class="summary-card" aria-label="Resumen de gastos">
+      <span>Total Gastado</span>
+      <strong id="totalGastado">$0.00</strong>
+    </section>
+
+    <!-- Formulario de Carga y Edición (RF-05 y RF-07) -->
+    <section class="card-section">
+      <h2 id="formTitle">Registrar Nuevo Gasto</h2>
+      <form id="gastoForm" novalidate>
+        <input type="hidden" id="gastoIdEdit" />
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="gastoMonto">Monto ($):</label>
+            <input
+              type="number"
+              id="gastoMonto"
+              name="monto"
+              step="0.01"
+              min="0.01"
+              placeholder="Ej: 1500.50"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="gastoFecha">Fecha:</label>
+            <input type="date" id="gastoFecha" name="fecha" required />
+          </div>
+
+          <div class="form-group">
+            <label for="gastoCategoria">Categoría:</label>
+            <select id="gastoCategoria" name="categoria" required>
+              <option value="">Seleccioná una categoría</option>
+              <option value="Alimentación">Alimentación</option>
+              <option value="Transporte">Transporte</option>
+              <option value="Servicios">Servicios</option>
+              <option value="Ocio">Ocio</option>
+              <option value="Salud">Salud</option>
+              <option value="Otros">Otros</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="gastoDescripcion">Descripción:</label>
+            <input
+              type="text"
+              id="gastoDescripcion"
+              name="descripcion"
+              placeholder="Ej: Compra en supermercado"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="btnGuardarGasto" class="btn-primary">Guardar Gasto</button>
+          <button type="button" id="btnCancelarEdicion" class="btn-secondary" hidden>
+            Cancelar Edición
+          </button>
+        </div>
+      </form>
+
+      <div id="gastoMessage" class="message" role="alert" aria-live="polite"></div>
+    </section>
+
+    <!-- Historial Dinámico (RF-06) -->
+    <section class="card-section">
+      <h2>Historial de Gastos</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Fecha</th>
+              <th scope="col">Categoría</th>
+              <th scope="col">Descripción</th>
+              <th scope="col">Monto</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tablaGastosBody">
+            <!-- Se llena dinámicamente con js/gastos.js -->
+          </tbody>
+        </table>
+      </div>
+      <p id="emptyState" class="empty-state" hidden>
+        Todavía no tenés gastos registrados. ¡Cargá el primero arriba!
+      </p>
+    </section>
   </main>
 
-  <script src="js/theme.js"></script>
-  <script>
-    const sesion = JSON.parse(localStorage.getItem("sesion_activa_sgg"));
-    if (!sesion) {
-      window.location.href = "index.html";
-    } else {
-      document.getElementById("saludoUsuario").textContent =
-        `Hola, ${sesion.nombre} ${sesion.apellido}.`;
-    }
+  <!-- Modal de Confirmación para Baja Lógica (RF-08) -->
+  <div id="modalEliminar" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-card">
+      <h2 id="modalTitle">¿Eliminar gasto?</h2>
+      <p>El registro dejará de mostrarse en tu historial y no se sumará al total.</p>
+      <div class="modal-actions">
+        <button type="button" id="btnConfirmarEliminar" class="btn-danger">Sí, eliminar</button>
+        <button type="button" id="btnCancelarEliminar" class="btn-secondary">Cancelar</button>
+      </div>
+    </div>
+  </div>
 
-    document.getElementById("btnLogout").addEventListener("click", () => {
-      localStorage.removeItem("sesion_activa_sgg");
-      window.location.href = "index.html";
-    });
-  </script>
+  <script src="js/theme.js"></script>
+  <script src="js/gastos.js"></script>
 </body>
 </html>
