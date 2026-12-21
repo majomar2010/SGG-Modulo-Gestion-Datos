@@ -1,233 +1,190 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const SESION_KEY = "sesion_activa_sgg";
-  const GASTOS_KEY = "gastos_sgg";
+/* Estilos Dashboard - Tarjeta centrada */
+.dashboard-card {
+  width: 100%;
+  max-width: 440px;
+  margin-top: 2.5rem;
+  margin-bottom: 2rem;
+}
 
-  // 1. Seguridad de rutas: verificar sesión activa
-  const sesionActiva = JSON.parse(localStorage.getItem(SESION_KEY));
-  if (!sesionActiva || !sesionActiva.email) {
-    window.location.href = "index.html";
-    return;
-  }
+.session-text {
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-color);
+  margin-bottom: 1.15rem;
+}
 
-  // Referencias del DOM
-  const saludoUsuario = document.getElementById("saludoUsuario");
-  const btnLogout = document.getElementById("btnLogout");
-  const totalGastadoEl = document.getElementById("totalGastado");
+.summary-box {
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 1rem;
+  text-align: center;
+  margin-bottom: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
 
-  const form = document.getElementById("gastoForm");
-  const idEditInput = document.getElementById("gastoIdEdit");
-  const montoInput = document.getElementById("gastoMonto");
-  const fechaInput = document.getElementById("gastoFecha");
-  const categoriaInput = document.getElementById("gastoCategoria");
-  const descripcionInput = document.getElementById("gastoDescripcion");
-  const btnGuardar = document.getElementById("btnGuardarGasto");
-  const btnCancelarEdicion = document.getElementById("btnCancelarEdicion");
-  const messageBox = document.getElementById("gastoMessage");
+.summary-box span {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-color);
+}
 
-  const tbody = document.getElementById("tablaGastosBody");
-  const emptyState = document.getElementById("emptyState");
+.summary-box strong {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--primary-color);
+}
 
-  const modalEliminar = document.getElementById("modalEliminar");
-  const btnConfirmarEliminar = document.getElementById("btnConfirmarEliminar");
-  const btnCancelarEliminar = document.getElementById("btnCancelarEliminar");
+select {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.9rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background-color: var(--input-bg);
+  color: var(--text-color);
+}
 
-  let idPendienteEliminar = null;
+select:focus {
+  outline: 2px solid var(--primary-color);
+  border-color: var(--primary-color);
+}
 
-  // Mostrar correo de la sesión activa
-  saludoUsuario.textContent = `Sesión activa: ${sesionActiva.email}`;
+.btn-secondary {
+  padding: 0.65rem 1.2rem;
+  background-color: transparent;
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
 
-  // Cerrar sesión
-  btnLogout.addEventListener("click", () => {
-    localStorage.removeItem(SESION_KEY);
-    window.location.href = "index.html";
-  });
+.btn-secondary.full-width {
+  width: 100%;
+  margin-top: 0.6rem;
+}
 
-  function getGastos() {
-    try {
-      return JSON.parse(localStorage.getItem(GASTOS_KEY)) || [];
-    } catch {
-      return [];
-    }
-  }
+.btn-secondary:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
 
-  function saveGastos(gastos) {
-    localStorage.setItem(GASTOS_KEY, JSON.stringify(gastos));
-  }
+.btn-danger {
+  padding: 0.65rem 1.2rem;
+  background-color: var(--danger-color);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
 
-  function mostrarMensaje(texto, tipo) {
-    messageBox.textContent = texto;
-    messageBox.className = `message ${tipo}`;
-  }
+.history-section {
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-color);
+}
 
-  function resetearFormulario() {
-    form.reset();
-    idEditInput.value = "";
-    btnGuardar.textContent = "Guardar Gasto";
-    btnCancelarEdicion.hidden = true;
-  }
+.history-section h2 {
+  font-size: 1.1rem;
+  text-align: center;
+  margin-bottom: 0.85rem;
+}
 
-  btnCancelarEdicion.addEventListener("click", () => {
-    resetearFormulario();
-    mostrarMensaje("", "");
-  });
+.table-wrapper {
+  overflow-x: auto;
+}
 
-  // RF-06 y RF-09: Renderizar historial y calcular total
-  function renderizarGastos() {
-    const todos = getGastos();
-    const activosUsuario = todos.filter(
-      (g) => g.email_usuario === sesionActiva.email && g.estado_activo === true
-    );
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
 
-    tbody.innerHTML = "";
-    let total = 0;
+th,
+td {
+  text-align: left;
+  padding: 0.5rem 0.35rem;
+  border-bottom: 1px solid var(--border-color);
+}
 
-    if (activosUsuario.length === 0) {
-      emptyState.hidden = false;
-    } else {
-      emptyState.hidden = true;
-      activosUsuario.forEach((gasto) => {
-        total += Number(gasto.monto);
+th {
+  font-weight: 700;
+  color: var(--text-muted);
+}
 
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${gasto.fecha}</td>
-          <td>${gasto.categoria}</td>
-          <td>${gasto.descripcion}</td>
-          <td>$${Number(gasto.monto).toFixed(2)}</td>
-          <td class="actions-cell">
-            <button type="button" class="btn-table-edit" data-id="${gasto.id}" aria-label="Editar gasto">
-              Editar
-            </button>
-            <button type="button" class="btn-table-delete" data-id="${gasto.id}" aria-label="Eliminar gasto">
-              Eliminar
-            </button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
+.actions-cell {
+  display: flex;
+  gap: 0.3rem;
+}
 
-    totalGastadoEl.textContent = `$${total.toFixed(2)}`;
+.btn-table-edit,
+.btn-table-delete {
+  padding: 0.3rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+}
 
-    tbody.querySelectorAll(".btn-table-edit").forEach((btn) => {
-      btn.addEventListener("click", () => cargarParaEdicion(btn.getAttribute("data-id")));
-    });
+.btn-table-edit {
+  background-color: var(--primary-color);
+  color: #ffffff;
+}
 
-    tbody.querySelectorAll(".btn-table-delete").forEach((btn) => {
-      btn.addEventListener("click", () => abrirModalEliminar(btn.getAttribute("data-id")));
-    });
-  }
+.btn-table-delete {
+  background-color: var(--danger-color);
+  color: #ffffff;
+}
 
-  // RF-05 (Create) y RF-07 (Update)
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
+.empty-state {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  padding: 0.75rem 0;
+}
 
-    const monto = parseFloat(montoInput.value);
-    const fecha = fechaInput.value;
-    const categoria = categoriaInput.value;
-    const descripcion = descripcionInput.value.trim();
+/* Modal de confirmación */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 100;
+}
 
-    if (isNaN(monto) || monto <= 0) {
-      return mostrarMensaje("El monto debe ser mayor a 0.", "error");
-    }
+.modal-overlay[hidden] {
+  display: none;
+}
 
-    if (!fecha) {
-      return mostrarMensaje("Seleccioná una fecha válida.", "error");
-    }
+.modal-card {
+  background-color: var(--card-bg);
+  color: var(--text-color);
+  padding: 1.5rem;
+  border-radius: 12px;
+  max-width: 340px;
+  width: 100%;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
 
-    if (!categoria) {
-      return mostrarMensaje("Seleccioná una categoría.", "error");
-    }
+.modal-card p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin: 0.75rem 0 1.25rem;
+}
 
-    if (!descripcion) {
-      return mostrarMensaje("Ingresá una descripción.", "error");
-    }
-
-    const gastos = getGastos();
-    const idEdit = idEditInput.value;
-
-    if (idEdit) {
-      const index = gastos.findIndex(
-        (g) => String(g.id) === String(idEdit) && g.email_usuario === sesionActiva.email
-      );
-      if (index !== -1) {
-        gastos[index].monto = monto;
-        gastos[index].fecha = fecha;
-        gastos[index].categoria = categoria;
-        gastos[index].descripcion = descripcion;
-        saveGastos(gastos);
-        mostrarMensaje("Gasto actualizado correctamente.", "success");
-      }
-    } else {
-      const nuevoGasto = {
-        id: Date.now(),
-        email_usuario: sesionActiva.email,
-        monto,
-        fecha,
-        categoria,
-        descripcion,
-        estado_activo: true,
-      };
-      gastos.push(nuevoGasto);
-      saveGastos(gastos);
-      mostrarMensaje("Gasto registrado con éxito.", "success");
-    }
-
-    resetearFormulario();
-    renderizarGastos();
-  });
-
-  function cargarParaEdicion(id) {
-    const gastos = getGastos();
-    const gasto = gastos.find(
-      (g) => String(g.id) === String(id) && g.email_usuario === sesionActiva.email
-    );
-    if (!gasto) return;
-
-    idEditInput.value = gasto.id;
-    montoInput.value = gasto.monto;
-    fechaInput.value = gasto.fecha;
-    categoriaInput.value = gasto.categoria;
-    descripcionInput.value = gasto.descripcion;
-
-    btnGuardar.textContent = "Actualizar Gasto";
-    btnCancelarEdicion.hidden = false;
-    mostrarMensaje("", "");
-    montoInput.focus();
-  }
-
-  // RF-08: Baja Lógica con Modal
-  function abrirModalEliminar(id) {
-    idPendienteEliminar = id;
-    modalEliminar.hidden = false;
-  }
-
-  function cerrarModalEliminar() {
-    idPendienteEliminar = null;
-    modalEliminar.hidden = true;
-  }
-
-  btnCancelarEliminar.addEventListener("click", cerrarModalEliminar);
-
-  btnConfirmarEliminar.addEventListener("click", () => {
-    if (!idPendienteEliminar) return;
-
-    const gastos = getGastos();
-    const index = gastos.findIndex(
-      (g) =>
-        String(g.id) === String(idPendienteEliminar) &&
-        g.email_usuario === sesionActiva.email
-    );
-
-    if (index !== -1) {
-      gastos[index].estado_activo = false;
-      saveGastos(gastos);
-      mostrarMensaje("Gasto eliminado correctamente.", "success");
-      renderizarGastos();
-    }
-
-    cerrarModalEliminar();
-  });
-
-  renderizarGastos();
-});
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
