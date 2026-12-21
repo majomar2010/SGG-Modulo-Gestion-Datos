@@ -11,72 +11,84 @@
     Cambiar Modo
   </button>
 
-  <main class="dashboard-card">
-    <h1>Gestión de Gastos</h1>
-    <p id="saludoUsuario" class="session-text">Sesión activa: cargando...</p>
+  <main class="dashboard-container">
+    <div class="dashboard-header">
+      <div>
+        <h1>Panel de Gastos</h1>
+        <p id="saludoUsuario" class="subtitle-left">Cargando usuario...</p>
+      </div>
+      <button type="button" id="btnLogout" class="btn-secondary">Cerrar Sesión</button>
+    </div>
 
     <!-- Panel de Resumen (RF-09) -->
-    <section class="summary-box" aria-label="Resumen de gastos">
+    <section class="summary-card" aria-label="Resumen de gastos">
       <span>Total Gastado</span>
       <strong id="totalGastado">$0.00</strong>
     </section>
 
     <!-- Formulario de Carga y Edición (RF-05 y RF-07) -->
-    <form id="gastoForm" novalidate>
-      <input type="hidden" id="gastoIdEdit" />
+    <section class="card-section">
+      <h2 id="formTitle">Registrar Nuevo Gasto</h2>
+      <form id="gastoForm" novalidate>
+        <input type="hidden" id="gastoIdEdit" />
 
-      <div class="form-group">
-        <label for="gastoMonto">Monto ($):</label>
-        <input
-          type="number"
-          id="gastoMonto"
-          name="monto"
-          step="0.01"
-          min="0.01"
-          placeholder="Ingresá el monto"
-          required
-        />
-      </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="gastoMonto">Monto ($):</label>
+            <input
+              type="number"
+              id="gastoMonto"
+              name="monto"
+              step="0.01"
+              min="0.01"
+              placeholder="Ej: 1500.50"
+              required
+            />
+          </div>
 
-      <div class="form-group">
-        <label for="gastoFecha">Fecha:</label>
-        <input type="date" id="gastoFecha" name="fecha" required />
-      </div>
+          <div class="form-group">
+            <label for="gastoFecha">Fecha:</label>
+            <input type="date" id="gastoFecha" name="fecha" required />
+          </div>
 
-      <div class="form-group">
-        <label for="gastoCategoria">Categoría:</label>
-        <select id="gastoCategoria" name="categoria" required>
-          <option value="">Seleccioná una categoría</option>
-          <option value="Alimentación">Alimentación</option>
-          <option value="Transporte">Transporte</option>
-          <option value="Servicios">Servicios</option>
-          <option value="Ocio">Ocio</option>
-          <option value="Salud">Salud</option>
-          <option value="Otros">Otros</option>
-        </select>
-      </div>
+          <div class="form-group">
+            <label for="gastoCategoria">Categoría:</label>
+            <select id="gastoCategoria" name="categoria" required>
+              <option value="">Seleccioná una categoría</option>
+              <option value="Alimentación">Alimentación</option>
+              <option value="Transporte">Transporte</option>
+              <option value="Servicios">Servicios</option>
+              <option value="Ocio">Ocio</option>
+              <option value="Salud">Salud</option>
+              <option value="Otros">Otros</option>
+            </select>
+          </div>
 
-      <div class="form-group">
-        <label for="gastoDescripcion">Descripción:</label>
-        <input
-          type="text"
-          id="gastoDescripcion"
-          name="descripcion"
-          placeholder="Ingresá una breve descripción"
-          required
-        />
-      </div>
+          <div class="form-group">
+            <label for="gastoDescripcion">Descripción:</label>
+            <input
+              type="text"
+              id="gastoDescripcion"
+              name="descripcion"
+              placeholder="Ej: Compra en supermercado"
+              required
+            />
+          </div>
+        </div>
 
-      <button type="submit" id="btnGuardarGasto" class="btn-primary">Guardar Gasto</button>
-      <button type="button" id="btnCancelarEdicion" class="btn-secondary full-width" hidden>
-        Cancelar Edición
-      </button>
-    </form>
+        <div class="form-actions">
+          <button type="submit" id="btnGuardarGasto" class="btn-primary">Guardar Gasto</button>
+          <button type="button" id="btnCancelarEdicion" class="btn-secondary" hidden>
+            Cancelar Edición
+          </button>
+        </div>
+      </form>
 
-    <div id="gastoMessage" class="message" role="alert" aria-live="polite"></div>
+      <div id="gastoMessage" class="message" role="alert" aria-live="polite"></div>
+    </section>
 
     <!-- Historial Dinámico (RF-06) -->
-    <section class="history-section">
+    <section class="card-section">
       <h2>Historial de Gastos</h2>
       <div class="table-wrapper">
         <table>
@@ -89,17 +101,15 @@
               <th scope="col">Acciones</th>
             </tr>
           </thead>
-          <tbody id="tablaGastosBody"></tbody>
+          <tbody id="tablaGastosBody">
+            <!-- Se llena dinámicamente con js/gastos.js -->
+          </tbody>
         </table>
       </div>
       <p id="emptyState" class="empty-state" hidden>
-        Todavía no tenés gastos registrados.
+        Todavía no tenés gastos registrados. ¡Cargá el primero arriba!
       </p>
     </section>
-
-    <button type="button" id="btnLogout" class="btn-secondary full-width" style="margin-top: 1.5rem;">
-      Cerrar Sesión
-    </button>
   </main>
 
   <!-- Modal de Confirmación para Baja Lógica (RF-08) -->
