@@ -15,6 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const totalGastadoEl = document.getElementById("totalGastado");
 
   const form = document.getElementById("gastoForm");
+  const formTitle = document.getElementById("formTitle");
   const idEditInput = document.getElementById("gastoIdEdit");
   const montoInput = document.getElementById("gastoMonto");
   const fechaInput = document.getElementById("gastoFecha");
@@ -33,8 +34,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let idPendienteEliminar = null;
 
-  // Mostrar correo de la sesión activa
-  saludoUsuario.textContent = `Sesión activa: ${sesionActiva.email}`;
+  // Mostrar saludo
+  saludoUsuario.textContent = `Usuario: ${sesionActiva.nombre} ${sesionActiva.apellido}`;
 
   // Cerrar sesión
   btnLogout.addEventListener("click", () => {
@@ -42,6 +43,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.location.href = "index.html";
   });
 
+  // Helpers de LocalStorage
   function getGastos() {
     try {
       return JSON.parse(localStorage.getItem(GASTOS_KEY)) || [];
@@ -62,6 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function resetearFormulario() {
     form.reset();
     idEditInput.value = "";
+    formTitle.textContent = "Registrar Nuevo Gasto";
     btnGuardar.textContent = "Guardar Gasto";
     btnCancelarEdicion.hidden = true;
   }
@@ -71,7 +74,7 @@ document.addEventListener("DOMContentLoaded", () => {
     mostrarMensaje("", "");
   });
 
-  // RF-06 y RF-09: Renderizar historial y calcular total
+  // RF-06 y RF-09: Renderizar historial filtrado por usuario y estado_activo: true
   function renderizarGastos() {
     const todos = getGastos();
     const activosUsuario = todos.filter(
@@ -109,6 +112,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     totalGastadoEl.textContent = `$${total.toFixed(2)}`;
 
+    // Eventos para Editar y Eliminar
     tbody.querySelectorAll(".btn-table-edit").forEach((btn) => {
       btn.addEventListener("click", () => cargarParaEdicion(btn.getAttribute("data-id")));
     });
@@ -128,7 +132,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const descripcion = descripcionInput.value.trim();
 
     if (isNaN(monto) || monto <= 0) {
-      return mostrarMensaje("El monto debe ser mayor a 0.", "error");
+      return mostrarMensaje("El monto debe ser un número mayor a 0.", "error");
     }
 
     if (!fecha) {
@@ -136,17 +140,18 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (!categoria) {
-      return mostrarMensaje("Seleccioná una categoría.", "error");
+      return mostrarMensaje("Seleccioná una categoría de la lista.", "error");
     }
 
     if (!descripcion) {
-      return mostrarMensaje("Ingresá una descripción.", "error");
+      return mostrarMensaje("Ingresá una descripción para el gasto.", "error");
     }
 
     const gastos = getGastos();
     const idEdit = idEditInput.value;
 
     if (idEdit) {
+      // Actualizar registro existente
       const index = gastos.findIndex(
         (g) => String(g.id) === String(idEdit) && g.email_usuario === sesionActiva.email
       );
@@ -159,6 +164,7 @@ document.addEventListener("DOMContentLoaded", () => {
         mostrarMensaje("Gasto actualizado correctamente.", "success");
       }
     } else {
+      // Crear nuevo registro con estado_activo: true
       const nuevoGasto = {
         id: Date.now(),
         email_usuario: sesionActiva.email,
@@ -190,13 +196,14 @@ document.addEventListener("DOMContentLoaded", () => {
     categoriaInput.value = gasto.categoria;
     descripcionInput.value = gasto.descripcion;
 
+    formTitle.textContent = "Editar Gasto";
     btnGuardar.textContent = "Actualizar Gasto";
     btnCancelarEdicion.hidden = false;
     mostrarMensaje("", "");
     montoInput.focus();
   }
 
-  // RF-08: Baja Lógica con Modal
+  // RF-08: Modal y Baja Lógica (Soft Delete, sin splice)
   function abrirModalEliminar(id) {
     idPendienteEliminar = id;
     modalEliminar.hidden = false;
@@ -220,7 +227,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     if (index !== -1) {
-      gastos[index].estado_activo = false;
+      gastos[index].estado_activo = false; // Baja lógica
       saveGastos(gastos);
       mostrarMensaje("Gasto eliminado correctamente.", "success");
       renderizarGastos();
@@ -229,5 +236,6 @@ document.addEventListener("DOMContentLoaded", () => {
     cerrarModalEliminar();
   });
 
+  // Render inicial
   renderizarGastos();
 });
