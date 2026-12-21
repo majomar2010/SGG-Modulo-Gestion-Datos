@@ -11,15 +11,15 @@
     Cambiar Modo
   </button>
 
-  <main>
+  <main class="dashboard-card">
     <h1>Gestión de Gastos</h1>
-    <p id="saludoUsuario" class="session-text">Sesión activa: ...</p>
+    <p id="saludoUsuario" class="session-text">Sesión activa: cargando...</p>
 
-    <!-- Recuadro de Total Gastado (RF-09) -->
-    <div class="total-box" aria-label="Resumen de gastos">
-      <span class="total-label">Total Gastado</span>
-      <strong id="totalGastado" class="total-amount">$0.00</strong>
-    </div>
+    <!-- Panel de Resumen (RF-09) -->
+    <section class="summary-box" aria-label="Resumen de gastos">
+      <span>Total Gastado</span>
+      <strong id="totalGastado">$0.00</strong>
+    </section>
 
     <!-- Formulario de Carga y Edición (RF-05 y RF-07) -->
     <form id="gastoForm" novalidate>
@@ -68,7 +68,7 @@
       </div>
 
       <button type="submit" id="btnGuardarGasto" class="btn-primary">Guardar Gasto</button>
-      <button type="button" id="btnCancelarEdicion" class="btn-secondary" hidden>
+      <button type="button" id="btnCancelarEdicion" class="btn-secondary full-width" hidden>
         Cancelar Edición
       </button>
     </form>
@@ -83,8 +83,8 @@
           <thead>
             <tr>
               <th scope="col">Fecha</th>
-              <th scope="col">Cat.</th>
-              <th scope="col">Desc.</th>
+              <th scope="col">Categoría</th>
+              <th scope="col">Descripción</th>
               <th scope="col">Monto</th>
               <th scope="col">Acciones</th>
             </tr>
@@ -97,7 +97,7 @@
       </p>
     </section>
 
-    <button type="button" id="btnLogout" class="btn-secondary" style="margin-top: 1.25rem;">
+    <button type="button" id="btnLogout" class="btn-secondary full-width" style="margin-top: 1.5rem;">
       Cerrar Sesión
     </button>
   </main>
@@ -109,7 +109,7 @@
       <p>El registro dejará de mostrarse en tu historial y no se sumará al total.</p>
       <div class="modal-actions">
         <button type="button" id="btnConfirmarEliminar" class="btn-danger">Sí, eliminar</button>
-        <button type="button" id="btnCancelarEliminar" class="btn-secondary" style="width: auto; margin-top: 0;">Cancelar</button>
+        <button type="button" id="btnCancelarEliminar" class="btn-secondary">Cancelar</button>
       </div>
     </div>
   </div>
